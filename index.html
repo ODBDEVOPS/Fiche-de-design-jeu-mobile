@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Structure design jeu mobile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-alt: #0b1020;
+      --card: #111729;
+      --accent: #4af2c5;
+      --accent-soft: rgba(74, 242, 197, 0.12);
+      --text: #f5f7ff;
+      --muted: #9aa3c7;
+      --border: #222a3f;
+      --code: #0b1324;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --radius-lg: 18px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px 48px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #151b3a 0, #050814 55%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 32px;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #151b3a 0, #050814 55%);
+      border: 1px solid rgba(74, 242, 197, 0.2);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      header {
+        position: static;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #1a2344 0, #050814 60%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .card--accent {
+      border-color: rgba(74, 242, 197, 0.4);
+      box-shadow: 0 0 0 1px rgba(74, 242, 197, 0.18),
+        0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title span.icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #4af2c5 0, #1b9cff 40%, #050814 80%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #050814;
+      box-shadow: 0 0 0 1px rgba(4, 10, 30, 0.9),
+        0 0 18px rgba(74, 242, 197, 0.6);
+    }
+
+    .card-title h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .card-subtitle {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .section {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(154, 163, 199, 0.25);
+    }
+
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section h3 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .section p {
+      margin: 0 0 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    ul {
+      margin: 4px 0 6px 18px;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+
+    li {
+      margin-bottom: 2px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 163, 199, 0.4);
+      color: var(--muted);
+      background: rgba(9, 14, 35, 0.9);
+    }
+
+    .pill--accent {
+      border-color: rgba(74, 242, 197, 0.7);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    details {
+      margin-top: 8px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 8, 20, 0.9);
+      border: 1px solid rgba(154, 163, 199, 0.3);
+      padding: 6px 10px 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::marker,
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(74, 242, 197, 0.9);
+    }
+
+    .summary-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    details[open] .summary-hint {
+      opacity: 0.5;
+    }
+
+    .details-body {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .code-hint {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      background: var(--code);
+      border: 1px solid rgba(74, 242, 197, 0.35);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .code-hint strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Structure simple, mais redoutable</h1>
+      <p>Fiche unique pour décrire rapidement un jeu mobile, ses systèmes et obtenir un code propre et modulaire.</p>
+      <div class="tagline">Définis la vibe → décris la sensation → demande du code modulaire</div>
+    </header>
+
+    <!-- Bloc 1 : Mécanique principale -->
+    <div class="grid">
+      <section class="card card--accent">
+        <div class="card-title">
+          <span class="icon">M</span>
+          <h2>Mécanique principale à coder</h2>
+        </div>
+        <p class="card-subtitle">Décris le cœur du gameplay dans la vibe du jeu, puis demande le code.</p>
+
+        <div class="section">
+          <h3>1. Définir la vibe</h3>
+          <p>Décris l’ambiance globale en une phrase.</p>
+          <ul>
+            <li>“ambiance arcade futuriste, rapide et lumineuse”</li>
+            <li>“vibe zen minimaliste, animations douces”</li>
+            <li>“énergie cartoon explosive, feedback instantané”</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>2. Décrire l’expérience joueur</h3>
+          <p>Précise comment la session se vit concrètement :</p>
+          <ul>
+            <li>durée moyenne d’une session</li>
+            <li>intensité</li>
+            <li>émotions recherchées</li>
+            <li>rythme</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Donner des références</h3>
+          <p>Aligne-toi sur des choses connues :</p>
+          <ul>
+            <li>jeux existants</li>
+            <li>styles graphiques</li>
+            <li>musiques</li>
+            <li>sensations</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Décrire la mécanique à coder</h3>
+          <p>Reste dans la vibe, utilise des images :</p>
+          <ul>
+            <li>“un dash rapide comme un coup de pinceau”</li>
+            <li>“un saut flottant, presque aérien”</li>
+            <li>“un menu qui glisse comme une interface premium”</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Ajouter les contraintes techniques</h3>
+          <p>Cadre le contexte technique :</p>
+          <ul>
+            <li>Unity / Godot / Unreal</li>
+            <li>mobile portrait / paysage</li>
+            <li>optimisation GPU</li>
+            <li>taille des assets</li>
+            <li>input tactile</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un code propre, modulaire, commenté</h3>
+          <p>Termine toujours par une demande explicite :</p>
+          <ul>
+            <li>“Donne-moi un code propre, modulaire et bien commenté pour cette mécanique.”</li>
+          </ul>
+        </div>
+
+        <div class="code-hint">
+          <strong>Prompt type :</strong><br />
+          “Dans une vibe arcade futuriste rapide et lumineuse, je veux un dash rapide comme un coup de pinceau,
+          en vue portrait mobile sous Unity, optimisé GPU et input tactile. Donne-moi un code propre, modulaire
+          et bien commenté pour gérer ce dash.”
+        </div>
+      </section>
+
+      <!-- Bloc 2 : Systèmes de progression -->
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">P</span>
+          <h2>Systèmes de progression</h2>
+        </div>
+        <p class="card-subtitle">Décris comment le joueur grandit, à quel rythme, et ce que ça doit faire ressentir.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill pill--accent">arcade rapide</span>
+            <span class="pill">zen minimaliste</span>
+            <span class="pill">RPG mobile stylisé</span>
+            <span class="pill">hypercasual explosif</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de progression</h3>
+          <ul>
+            <li>XP</li>
+            <li>niveaux</li>
+            <li>compétences</li>
+            <li>objets</li>
+            <li>améliorations passives</li>
+            <li>progression basée sur la maîtrise</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>montée en puissance</li>
+            <li>fluidité</li>
+            <li>récompense instantanée</li>
+            <li>progression lente mais profonde</li>
+            <li>progression “snackable”</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Rythme</h3>
+          <ul>
+            <li>progression toutes les 30 secondes</li>
+            <li>progression par session</li>
+            <li>progression par run</li>
+            <li>progression par succès</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>sessions courtes</li>
+            <li>feedback visuel rapide</li>
+            <li>animations légères</li>
+            <li>code optimisé</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <p>Formule claire :</p>
+          <ul>
+            <li>“Propose un système de progression modulaire et bien commenté adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 3 : Économie & Récompenses -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">E</span>
+          <h2>Système économique</h2>
+        </div>
+        <p class="card-subtitle">Structure la monnaie, la rareté et le rythme des coûts.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">zen</span>
+            <span class="pill">explosif</span>
+            <span class="pill pill--accent">premium</span>
+            <span class="pill">cartoon</span>
+            <span class="pill">futuriste</span>
+            <span class="pill">mystique</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type d’économie</h3>
+          <ul>
+            <li>monnaie unique</li>
+            <li>double monnaie (soft/hard)</li>
+            <li>ressources collectées</li>
+            <li>économie basée sur le temps</li>
+            <li>économie basée sur la maîtrise</li>
+            <li>économie basée sur la rareté</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>progression fluide</li>
+            <li>montée en puissance</li>
+            <li>rareté excitante</li>
+            <li>récompenses fréquentes</li>
+            <li>économie lente mais profonde</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Rythme</h3>
+          <ul>
+            <li>récompenses toutes les X secondes</li>
+            <li>coûts qui augmentent progressivement</li>
+            <li>rareté contrôlée</li>
+            <li>courbe de difficulté</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>sessions courtes</li>
+            <li>feedback immédiat</li>
+            <li>animations légères</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système économique modulaire, prêt pour le mobile, avec code commenté.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">R</span>
+          <h2>Système de récompenses</h2>
+        </div>
+        <p class="card-subtitle">Définis ce que le joueur reçoit, à quel rythme, et comment ça doit exploser (ou non).</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">explosif</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">premium</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de récompenses</h3>
+          <ul>
+            <li>monnaie</li>
+            <li>objets</li>
+            <li>boosts</li>
+            <li>skins</li>
+            <li>coffres</li>
+            <li>récompenses quotidiennes</li>
+            <li>récompenses de run</li>
+            <li>récompenses de niveau</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>explosion de dopamine</li>
+            <li>récompense douce et élégante</li>
+            <li>rareté excitante</li>
+            <li>surprise contrôlée</li>
+            <li>montée en puissance</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Rythme</h3>
+          <ul>
+            <li>récompense toutes les X actions</li>
+            <li>récompense par session</li>
+            <li>récompense par run</li>
+            <li>récompense par niveau</li>
+            <li>récompense aléatoire contrôlée</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>animations légères</li>
+            <li>feedback immédiat</li>
+            <li>sessions courtes</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système de récompenses modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 4 : Quêtes & Narration -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">Q</span>
+          <h2>Système de quêtes</h2>
+        </div>
+        <p class="card-subtitle">Structure les objectifs, leur rythme et la sensation d’aventure.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">mystique</span>
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">RPG stylisé</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de quêtes</h3>
+          <ul>
+            <li>journalières</li>
+            <li>principales</li>
+            <li>secondaires</li>
+            <li>défis rapides</li>
+            <li>quêtes de run</li>
+            <li>quêtes narratives</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>aventure</li>
+            <li>découverte</li>
+            <li>montée en puissance</li>
+            <li>surprise</li>
+            <li>sérénité</li>
+            <li>humour</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Rythme</h3>
+          <ul>
+            <li>quêtes très courtes</li>
+            <li>quêtes par session</li>
+            <li>quêtes par niveau</li>
+            <li>quêtes aléatoires contrôlées</li>
+            <li>quêtes en chaîne</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>feedback rapide</li>
+            <li>récompenses adaptées</li>
+            <li>animations légères</li>
+            <li>code optimisé</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système de quêtes modulaire, commenté, pensé pour le mobile.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">N</span>
+          <h2>Narration dynamique</h2>
+        </div>
+        <p class="card-subtitle">Fais vivre une histoire qui réagit aux actions du joueur.</p>
+
+        <div class="section">
+          <h3>1. Vibe narrative</h3>
+          <div class="pill-row">
+            <span class="pill">mystique</span>
+            <span class="pill">humoristique</span>
+            <span class="pill">zen</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">sombre</span>
+            <span class="pill">cartoon</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de narration dynamique</h3>
+          <ul>
+            <li>événements adaptatifs</li>
+            <li>dialogues réactifs</li>
+            <li>descriptions contextuelles</li>
+            <li>arcs narratifs modulaires</li>
+            <li>narration basée sur les actions du joueur</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>immersion</li>
+            <li>mystère</li>
+            <li>humour</li>
+            <li>tension</li>
+            <li>contemplation</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Rythme narratif</h3>
+          <ul>
+            <li>micro-récits courts</li>
+            <li>variations fréquentes</li>
+            <li>narration par session</li>
+            <li>narration par run</li>
+            <li>narration par découverte</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>textes courts</li>
+            <li>lisibilité immédiate</li>
+            <li>feedback narratif rapide</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système de narration dynamique modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 5 : Personnages & Ennemis -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">C</span>
+          <h2>Système de personnages</h2>
+        </div>
+        <p class="card-subtitle">Définis qui le joueur incarne et comment il évolue.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">RPG stylisé</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de personnages</h3>
+          <ul>
+            <li>classes</li>
+            <li>héros uniques</li>
+            <li>avatars personnalisables</li>
+            <li>personnages générés procéduralement</li>
+            <li>compagnons</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>puissance</li>
+            <li>humour</li>
+            <li>élégance</li>
+            <li>mystère</li>
+            <li>fluidité</li>
+            <li>minimalisme</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Progression du personnage</h3>
+          <ul>
+            <li>statistiques</li>
+            <li>compétences</li>
+            <li>skins</li>
+            <li>niveaux</li>
+            <li>transformations</li>
+            <li>boosts temporaires</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>animations légères</li>
+            <li>feedback rapide</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système de personnages modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">X</span>
+          <h2>Système d’ennemis</h2>
+        </div>
+        <p class="card-subtitle">Structure les menaces, leurs patterns et la tension.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">dark fantasy</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type d’ennemis</h3>
+          <ul>
+            <li>mobs simples</li>
+            <li>élites</li>
+            <li>boss</li>
+            <li>ennemis à distance</li>
+            <li>ennemis rapides</li>
+            <li>ennemis tanky</li>
+            <li>ennemis générés procéduralement</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>tension</li>
+            <li>humour</li>
+            <li>élégance</li>
+            <li>chaos contrôlé</li>
+            <li>fluidité</li>
+            <li>minimalisme</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Comportements</h3>
+          <ul>
+            <li>poursuite</li>
+            <li>attaque en dash</li>
+            <li>tir à distance</li>
+            <li>zone d’effet</li>
+            <li>patterns cycliques</li>
+            <li>comportements réactifs</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>patterns simples mais satisfaisants</li>
+            <li>animations légères</li>
+            <li>feedback clair</li>
+            <li>optimisation CPU/GPU</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système d’ennemis modulaire, commenté, optimisé pour mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 6 : Boss & Objets -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">B</span>
+          <h2>Système de boss</h2>
+        </div>
+        <p class="card-subtitle">Moments forts, lisibles, courts, mais mémorables.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill pill--accent">épique</span>
+            <span class="pill">cartoon</span>
+            <span class="pill">futuriste</span>
+            <span class="pill">mystique</span>
+            <span class="pill">zen</span>
+            <span class="pill">dark fantasy</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de boss</h3>
+          <ul>
+            <li>boss de fin de niveau</li>
+            <li>boss de run</li>
+            <li>boss narratif</li>
+            <li>boss puzzle</li>
+            <li>boss multi-phases</li>
+            <li>boss généré procéduralement</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>tension</li>
+            <li>émerveillement</li>
+            <li>humour</li>
+            <li>chaos contrôlé</li>
+            <li>élégance</li>
+            <li>minimalisme</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Phases</h3>
+          <ul>
+            <li>phase 1 : découverte</li>
+            <li>phase 2 : intensification</li>
+            <li>phase 3 : climax</li>
+            <li>transitions visuelles et sonores</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>patterns lisibles</li>
+            <li>durée courte (30–90 secondes)</li>
+            <li>animations légères</li>
+            <li>feedback clair</li>
+            <li>optimisation CPU/GPU</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système de boss modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">O</span>
+          <h2>Système d’objets</h2>
+        </div>
+        <p class="card-subtitle">Définis ce que le joueur collecte, équipe et découvre.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">dark fantasy</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type d’objets</h3>
+          <ul>
+            <li>objets consommables</li>
+            <li>objets permanents</li>
+            <li>équipements</li>
+            <li>artefacts</li>
+            <li>objets de collection</li>
+            <li>objets générés procéduralement</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>puissance</li>
+            <li>découverte</li>
+            <li>rareté excitante</li>
+            <li>minimalisme</li>
+            <li>humour</li>
+            <li>mystère</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Structure</h3>
+          <ul>
+            <li>raretés</li>
+            <li>catégories</li>
+            <li>synergies</li>
+            <li>effets</li>
+            <li>évolutions</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>icônes simples</li>
+            <li>descriptions courtes</li>
+            <li>feedback visuel rapide</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système d’objets modulaire, commenté, optimisé pour mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 7 : Inventaire & Crafting -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">I</span>
+          <h2>Système d’inventaire</h2>
+        </div>
+        <p class="card-subtitle">Comment le joueur voit, trie et utilise ses objets.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">premium</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type d’inventaire</h3>
+          <ul>
+            <li>grille fixe</li>
+            <li>inventaire dynamique</li>
+            <li>inventaire par catégories</li>
+            <li>inventaire minimaliste</li>
+            <li>inventaire RPG avec raretés</li>
+            <li>inventaire contextuel</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>fluidité</li>
+            <li>puissance</li>
+            <li>élégance</li>
+            <li>minimalisme</li>
+            <li>humour</li>
+            <li>mystère</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Interactions</h3>
+          <ul>
+            <li>drag &amp; drop</li>
+            <li>tap pour équiper</li>
+            <li>tap long pour détails</li>
+            <li>tri automatique</li>
+            <li>filtres intelligents</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>icônes simples</li>
+            <li>animations légères</li>
+            <li>feedback tactile</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système d’inventaire modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">F</span>
+          <h2>Système de crafting</h2>
+        </div>
+        <p class="card-subtitle">Comment le joueur combine, découvre et fabrique.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">dark fantasy</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de crafting</h3>
+          <ul>
+            <li>crafting simple (2 → 1)</li>
+            <li>crafting avancé (multi-ressources)</li>
+            <li>crafting évolutif</li>
+            <li>crafting aléatoire</li>
+            <li>crafting par découverte</li>
+            <li>crafting en temps réel</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>puissance</li>
+            <li>découverte</li>
+            <li>surprise</li>
+            <li>élégance</li>
+            <li>minimalisme</li>
+            <li>chaos contrôlé</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Structure</h3>
+          <ul>
+            <li>ressources</li>
+            <li>recettes</li>
+            <li>raretés</li>
+            <li>évolutions</li>
+            <li>synergies</li>
+            <li>feedback visuel</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>interactions simples</li>
+            <li>animations légères</li>
+            <li>feedback tactile</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système de crafting modulaire, commenté, optimisé pour mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bloc 8 : Ressources & Météo -->
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">R</span>
+          <h2>Système de ressources</h2>
+        </div>
+        <p class="card-subtitle">Ce que le monde produit, ce que le joueur collecte.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">cartoon</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">zen</span>
+            <span class="pill">mystique</span>
+            <span class="pill">hypercasual</span>
+            <span class="pill">dark fantasy</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Type de ressources</h3>
+          <ul>
+            <li>ressources de base</li>
+            <li>ressources rares</li>
+            <li>ressources consommables</li>
+            <li>ressources permanentes</li>
+            <li>ressources élémentaires</li>
+            <li>ressources générées procéduralement</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>abondance</li>
+            <li>rareté excitante</li>
+            <li>minimalisme</li>
+            <li>puissance</li>
+            <li>mystère</li>
+            <li>fluidité</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Structure</h3>
+          <ul>
+            <li>sources de collecte</li>
+            <li>taux de drop</li>
+            <li>raretés</li>
+            <li>conversions</li>
+            <li>usages</li>
+            <li>interactions avec l’économie</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>lisibilité immédiate</li>
+            <li>icônes simples</li>
+            <li>feedback visuel rapide</li>
+            <li>animations légères</li>
+            <li>optimisation mémoire</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Conçois un système de ressources modulaire, commenté, adapté au mobile.”</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span class="icon">W</span>
+          <h2>Système de météo dynamique</h2>
+        </div>
+        <p class="card-subtitle">Ambiance vivante, cycles et effets légers sur mobile.</p>
+
+        <div class="section">
+          <h3>1. Vibe du jeu</h3>
+          <div class="pill-row">
+            <span class="pill">zen</span>
+            <span class="pill pill--accent">futuriste</span>
+            <span class="pill">cartoon</span>
+            <span class="pill">mystique</span>
+            <span class="pill">dark fantasy</span>
+            <span class="pill">hypercasual</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Types de météo</h3>
+          <ul>
+            <li>pluie</li>
+            <li>vent</li>
+            <li>neige</li>
+            <li>brume</li>
+            <li>orages</li>
+            <li>météo abstraite (formes, couleurs, particules)</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>3. Sensation recherchée</h3>
+          <ul>
+            <li>calme</li>
+            <li>tension</li>
+            <li>mystère</li>
+            <li>énergie</li>
+            <li>contemplation</li>
+            <li>chaos contrôlé</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>4. Structure dynamique</h3>
+          <ul>
+            <li>transitions</li>
+            <li>probabilités</li>
+            <li>cycles</li>
+            <li>intensité variable</li>
+            <li>effets sur le gameplay (optionnel)</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>5. Contraintes mobiles</h3>
+          <ul>
+            <li>effets légers</li>
+            <li>particules optimisées</li>
+            <li>transitions douces</li>
+            <li>feedback visuel clair</li>
+            <li>pas de surcharge GPU</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3>6. Demander un système modulaire et commenté</h3>
+          <ul>
+            <li>“Propose un système de météo dynamique modulaire, commenté, optimisé pour mobile.”</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <details>
+      <summary>
+        <span class="summary-label">
+          <span class="summary-dot"></span>
+          <span>Comment utiliser ce super‑fichier HTML5 avec une IA</span>
+        </span>
+        <span class="summary-hint">cliquer pour voir un exemple de prompt global</span>
+      </summary>
+      <div class="details-body">
+        Copie/colle la partie qui t’intéresse (mécanique, progression, économie, etc.), remplis les champs
+        avec ta vibe, ton rythme, tes contraintes techniques, puis termine par une phrase du type :
+        “Donne-moi un système/code propre, modulaire et bien commenté pour ce contexte, adapté au mobile.”
+      </div>
+    </details>
+
+    <div class="footer-note">
+      Tu peux maintenant itérer système par système, tout en gardant la même vibe de jeu dans un seul fichier.
+    </div>
+  </div>
+</body>
+</html>
